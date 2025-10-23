@@ -1,0 +1,37 @@
+--- Log démarré le 2025-10-23T00:15:17.397294600 ---
+00:15:17.405 [INFO ] SpoonAnalyzerMain    - Système de logging personnalisé initialisé.
+00:15:17.611 [INFO ] SpoonAnalyzerMain    - Application démarrée (Mode Spoon).
+00:15:17.626 [INFO ] SpoonAnalyzerMain    - =============================================
+00:15:17.627 [INFO ] SpoonAnalyzerMain    - Analyse avec Spoon du projet : C:\Users\SCD_UM\Desktop\TP1_AnalyseStatique\TP1_AnalyseStatique\Projetmetier\src
+00:15:17.628 [INFO ] SpoonAnalyzerMain    - =============================================
+00:15:18.857 [INFO ] SpoonAnalyzerMain    - Analyse Spoon terminée avec succès.
+00:15:18.858 [INFO ] SpoonAnalyzerMain    - Nombre de classes détectées par Spoon : 5
+00:15:18.859 [INFO ] SpoonAnalyzerMain    - ---------------------------------------------
+00:15:18.859 [INFO ] SpoonAnalyzerMain    - -         RÉSULTATS TP2 - SPOON             -
+00:15:18.860 [INFO ] SpoonAnalyzerMain    - ---------------------------------------------
+00:15:18.860 [INFO ] SpoonAnalyzerMain    - 
+=== Graphe d'appel (Spoon) ===
+00:15:18.863 [INFO ] SpoonAnalyzerMain    - 
+===== Graphe d'appel =====
+testTruck → [brake, println, load]
+load → [println]
+addCar → [add]
+showCars → [println, getModel]
+drive → [println, getModel, accelerate]
+
+00:15:18.863 [INFO ] SpoonAnalyzerMain    - === Graphe de Couplage (Spoon) ===
+00:15:18.865 [INFO ] SpoonAnalyzerMain    - === Graphe de Couplage Pondéré ===
+Garage ↔ Car : 0,2000
+Car ↔ Driver : 0,6000
+Driver ↔ Truck : 0,2000
+
+00:15:18.866 [INFO ] SpoonAnalyzerMain    - === Identification de Modules (Spoon) ===
+00:15:18.867 [INFO ] ModuleIdentifier     -   -> Test du cluster [Garage, Car, Driver] (Couplage interne: 0,267)
+00:15:18.868 [INFO ] ModuleIdentifier     -     -> ACCEPTÉ (Couplage >= 0.1)
+00:15:18.868 [INFO ] ModuleIdentifier     -   -> Test du cluster [Truck] (Couplage interne: 0,000)
+00:15:18.868 [INFO ] ModuleIdentifier     -     -> REJETÉ (Couplage < 0.1)
+00:15:18.869 [INFO ] ModuleIdentifier     - 
+=== Modules identifiés (Résultat final pour CP >= 0.1) ===
+00:15:18.874 [INFO ] ModuleIdentifier     - Module 1 : [Garage, Car, Driver]
+00:15:18.883 [INFO ] SpoonAnalyzerMain    - =============================================
+00:15:18.883 [INFO ] SpoonAnalyzerMain    - Voulez-vous analyser un autre projet avec Spoon ? (O/N)
