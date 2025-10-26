@@ -1,0 +1,60 @@
+@startuml
+title Pipeline de l'Analyseur Statique (Flux de Données)
+
+' Style pour le diagramme
+skinparam activity {
+    BackgroundColor #FBFBFE
+    BorderColor #A9A9A9
+    ArrowColor #333333
+}
+skinparam partition {
+    BackgroundColor #EFEFEF
+    BorderColor #A9A9A9
+}
+
+|Analyse (Parsing)|
+start
+:Projet Java (.java);
+
+if (Quel outil ?) then (JDT (TP1/TP2))
+    :"ASTAnalyzerMain"
+    :Analyse par Visiteurs JDT;
+    :**ApplicationStatistics**
+    :**CallGraph**
+    :**MethodClassMap**;
+else (Spoon (TP3))
+    :"SpoonAnalyzerMain"
+    :Analyse par Processeur Spoon;
+    :**CallGraph**
+    :**MethodClassMap**;
+endif
+
+|Logique de Couplage (Commune)|
+:new CouplingGraph(callGraph, methodMap);
+:Matrice de Couplage Pondéré;
+:new HierarchicalClustering(matrice);
+:Clusters (M/2);
+:new ModuleIdentifier(clusters, matrice, CP);
+:Modules Finaux;
+    
+|Sortie (Affichage)|
+split
+    :Affichage Console;
+split again
+    :MainWindow (GUI);
+    note right
+        L'onglet "Statistiques"
+        n'est affiché que
+        pour l'analyse JDT.
+    end note
+    split
+        :Onglet "Graphe d'appel";
+    split again
+        :Onglet "Graphe de couplage";
+    split again
+        :Onglet "Statistiques" (si JDT);
+    endsplit
+endsplit
+    
+stop
+@enduml

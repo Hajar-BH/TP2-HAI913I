@@ -17,5 +17,9 @@
 		</attributes>
 	</classpathentry>
 	<classpathentry kind="lib" path="lib/jgraphx.jar"/>
+	<classpathentry kind="lib" path="lib/spoon-core-11.1.0.jar"/>
+	<classpathentry kind="lib" path="lib/commons-io-2.15.0.jar"/>
+	<classpathentry kind="lib" path="lib/org.eclipse.jdt.core-3.32.0.jar"/>
+	<classpathentry kind="lib" path="lib/ProjetMetier.jar"/>
 	<classpathentry kind="output" path="target/classes"/>
 </classpath>
