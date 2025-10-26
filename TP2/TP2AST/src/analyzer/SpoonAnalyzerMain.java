@@ -5,26 +5,21 @@ import java.util.Map;
 import java.util.Scanner;
 import java.util.Set;
 import javax.swing.SwingUtilities;
-
-// Imports pour le thème
-import com.formdev.flatlaf.FlatDarkLaf;
 import com.formdev.flatlaf.FlatLightLaf;
-import java.time.LocalTime;
+import analyzer.processor.ApplicationStatistics; 
 
-// Imports de la logique du TP2
-import analyzer.clustering.HierarchicalClustering;
-import analyzer.clustering.ModuleIdentifier;
 import analyzer.coupling.CouplingGraph;
-
-// Import de Spoon
-import analyzer.spoon.SpoonProcessor;
-import spoon.Launcher;
+import analyzer.graph.CallGraph;
 import analyzer.ui.MainWindow;
-
-// Imports pour notre logger personnalisé
+import analyzer.spoon.SpoonProcessor;           // La classe qui parse
+import analyzer.spoon.SpoonCouplingCalculator; // La classe qui calcule le couplage
+import analyzer.spoon.SpoonModuleIdentifier;   // La classe qui identifie les modules
 import analyzer.loggers.LoggerFactory;
 import analyzer.loggers.Logger;
 import analyzer.loggers.LogLevel;
+import spoon.Launcher;
+import spoon.processing.AbstractProcessor;
+import spoon.reflect.declaration.CtType;
 
 
 public class SpoonAnalyzerMain {
@@ -32,7 +27,6 @@ public class SpoonAnalyzerMain {
     // Instance unique du logger
     private static final Logger logger = LoggerFactory.getLogger();
 
-    // Chemin du projet par défaut
     public static final String defaultProjectPath =
             new File(System.getProperty("user.dir"))
                     .getParentFile()
@@ -40,28 +34,19 @@ public class SpoonAnalyzerMain {
 
     public static void main(String[] args) {
 
-        // Applique le thème clair ou sombre
-        LocalTime now = LocalTime.now();
-        if (now.isAfter(LocalTime.of(19, 0)) || now.isBefore(LocalTime.of(7, 0))) {
-            FlatDarkLaf.setup();
-        } else {
-            FlatLightLaf.setup();
-        }
+        FlatLightLaf.setup(); 
 
-        // Log de démarrage
         logger.log(LogLevel.INFO, "Application démarrée (Mode Spoon).");
 
         Scanner scanner = new Scanner(System.in);
         String projectPath = defaultProjectPath;
         boolean keepRunning = true;
 
-        // Boucle pour analyser plusieurs projets
         do {
             // Exécute l'analyse Spoon
             runSpoonAnalysis(projectPath);
 
-            // Demande si l'utilisateur veut continuer
-            System.out.println(); // << SAUT DE LIGNE CORRIGÉ
+            System.out.println(); 
             logger.log(LogLevel.INFO, "=============================================");
             logger.log(LogLevel.INFO, "Voulez-vous analyser un autre projet avec Spoon ? (O/N)");
             String reponse = scanner.nextLine().trim().toUpperCase();
@@ -79,80 +64,91 @@ public class SpoonAnalyzerMain {
         scanner.close();
     }
 
-    // Méthode contenant toute la logique d'analyse Spoon
     public static void runSpoonAnalysis(String projectPath) {
 
         logger.log(LogLevel.INFO, "=============================================");
         logger.log(LogLevel.INFO, "Analyse avec Spoon du projet : " + projectPath);
         logger.log(LogLevel.INFO, "=============================================");
 
-        // Configuration de Spoon
+        // ici parsing avec SpoonProcessor 
         Launcher launcher = new Launcher();
-        launcher.addInputResource(projectPath); // Indique le dossier source
-        SpoonProcessor processor = new SpoonProcessor(); // Notre processeur qui extrait les infos
+        launcher.addInputResource(projectPath); // le dossier source
+        
+        // On crée leprocesseur principal qui va extraire les appels
+        SpoonProcessor processor = new SpoonProcessor(); 
         launcher.addProcessor(processor);
 
-        // Lance l'analyse Spoon
+        // On crée un objet Stats vide pour Spoon
+        ApplicationStatistics statsSpoon = new ApplicationStatistics();
+
+        launcher.addProcessor(new AbstractProcessor<CtType<?>>() {
+             public void process(CtType<?> type) {
+                 if (type.isClass() || type.isInterface()) {
+                     statsSpoon.ajouterClasseParNom(type.getSimpleName());
+                 }
+             }
+        });
+
+        // On lance l'analyse Spoon
         try {
-             launcher.run(); // Spoon parse et appelle notre processor
-             logger.log(LogLevel.INFO, "Analyse Spoon terminée avec succès.");
+             launcher.run(); 
+             logger.log(LogLevel.INFO, "Analyse Spoon (Parsing) terminée avec succès.");
         } catch (Exception e) {
-             // Loggue l'erreur si Spoon échoue
              logger.log(LogLevel.ERROR,"ERREUR: Spoon n'a pas pu analyser le projet '" + projectPath + "'. Vérifiez le chemin. Détails: " + e.getMessage());
-             // Affiche plus de détails en mode DEBUG
              logger.log(LogLevel.DEBUG, "Stack trace de l'erreur Spoon: \n" + getStackTraceAsString(e));
-            return; // Arrête l'analyse pour ce projet
+            return; 
         }
 
-        // Récupère les résultats extraits par notre processeur
+        // On récupère les résultats extraits par notre processeur
         Map<String, Set<String>> callGraphMap = processor.getCallGraph();
         Map<String, String> methodClassMap = processor.getMethodClassMap();
-
-        // Convertit les résultats de Spoon dans nos objets standards
-        analyzer.graph.CallGraph grapheAppel = new analyzer.graph.CallGraph();
-        for (var entry : callGraphMap.entrySet()) {
-            for (String callee : entry.getValue()) {
-                grapheAppel.ajouterAppel(entry.getKey(), callee);
-            }
-        }
-        int M = (int) methodClassMap.values().stream().distinct().count(); // Compte les classes uniques
+        
+        // On récupère le nombre de classes depuis notre objet stats
+        int M = statsSpoon.getNombreClasses(); 
         logger.log(LogLevel.INFO, "Nombre de classes détectées par Spoon : " + M);
 
-        // --- Affichage des résultats ---
 
-        System.out.println(); // << SAUT DE LIGNE CORRIGÉ
+        System.out.println(); 
         logger.log(LogLevel.INFO, "---------------------------------------------");
         logger.log(LogLevel.INFO, "-         RÉSULTATS TP2 - SPOON             -");
         logger.log(LogLevel.INFO, "---------------------------------------------");
 
         // Graphe d'appel (généré par Spoon)
-        logger.log(LogLevel.INFO, "\n=== Graphe d'appel (Spoon) ==="); // \n ici pour espacer du titre
+        // l'objet CallGraph pour l'affichage et la GUI
+        CallGraph grapheAppel = new CallGraph();
+        for (var entry : callGraphMap.entrySet()) {
+            for (String callee : entry.getValue()) {
+                grapheAppel.ajouterAppel(entry.getKey(), callee);
+            }
+        }
+        logger.log(LogLevel.INFO, "\n=== Graphe d'appel (Spoon) ==="); 
         logger.log(LogLevel.INFO, grapheAppel.toString());
-        System.out.println(); // << SAUT DE LIGNE CORRIGÉ
+        System.out.println(); 
 
-        // Graphe de Couplage (calculé à partir des données Spoon)
+        // Calcul du Couplage 
         logger.log(LogLevel.INFO, "=== Graphe de Couplage (Spoon) ===");
-        CouplingGraph grapheCouplage = new CouplingGraph(grapheAppel, methodClassMap);
+        SpoonCouplingCalculator calculator = new SpoonCouplingCalculator(callGraphMap, methodClassMap);
+        CouplingGraph grapheCouplage = calculator.getCouplingGraph();
         logger.log(LogLevel.INFO, grapheCouplage.toString());
-        System.out.println(); // << SAUT DE LIGNE CORRIGÉ
-
-        // Identification de Modules (calculée à partir des données Spoon)
+        System.out.println(); 
+        
         logger.log(LogLevel.INFO, "=== Identification de Modules (Spoon) ===");
         double CP = 0.1; // Seuil
-        HierarchicalClustering clustering = new HierarchicalClustering(grapheCouplage.getCouplage());
-        ModuleIdentifier identifier = new ModuleIdentifier(clustering, grapheCouplage, CP, M);
-        identifier.afficherModules(); // Affiche via le logger (a déjà ses sauts de ligne internes)
-        System.out.println(); // << SAUT DE LIGNE CORRIGÉ
+        // On passe le graphe de couplage à l'identificateur
+        SpoonModuleIdentifier identifier = new SpoonModuleIdentifier(grapheCouplage, CP, M);
+        identifier.afficherModules(); 
+        System.out.println(); 
 
-        // Lancement de l'interface graphique (sans l'onglet stats)
+        
+        //  Affichage GUI 
         SwingUtilities.invokeLater(() -> {
-            MainWindow fenetre = new MainWindow(null, grapheAppel, grapheCouplage);
+            MainWindow fenetre = new MainWindow(statsSpoon, grapheAppel, grapheCouplage);
+            LoggerFactory.setGUIArea(fenetre.getConsoleTextArea());
             fenetre.setTitle("Analyse Spoon - " + new File(projectPath).getName());
             fenetre.setVisible(true);
         });
     }
 
-    // Méthode utilitaire pour obtenir la stack trace en String (pour le log DEBUG)
     private static String getStackTraceAsString(Throwable throwable) {
         java.io.StringWriter sw = new java.io.StringWriter();
         java.io.PrintWriter pw = new java.io.PrintWriter(sw);

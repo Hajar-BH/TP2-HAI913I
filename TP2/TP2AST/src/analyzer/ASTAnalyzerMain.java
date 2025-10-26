@@ -35,39 +35,30 @@ public class ASTAnalyzerMain {
     // On récupère une instance de notre logger personnalisé
     private static final Logger logger = LoggerFactory.getLogger();
 
-    // Chemin du projet par défaut (inchangé)
+    // Chemin du projet par défaut
     public static final String defaultProjectPath =
             new File(System.getProperty("user.dir"))
                     .getParentFile()
                     .getAbsolutePath() + File.separator + "Projetmetier" + File.separator + "src";
 
-    // Chemin du JRE (inchangé)
     public static final String jrePath = System.getProperty("java.home") + File.separator + "lib";
 
     public static void main(String[] args) throws IOException {
 
-        // Applique le thème graphique clair ou sombre
-        LocalTime now = LocalTime.now();
-        if (now.isAfter(LocalTime.of(19, 0)) || now.isBefore(LocalTime.of(7, 0))) {
-            FlatDarkLaf.setup(); // Thème sombre
-        } else {
-            FlatLightLaf.setup(); // Thème clair
-        }
+    	FlatLightLaf.setup();
 
-        // Message de démarrage
         logger.log(LogLevel.INFO, "Application démarrée (Mode JDT).");
 
         Scanner scanner = new Scanner(System.in);
-        String projectPath = defaultProjectPath; // Commence avec le chemin par défaut
+        String projectPath = defaultProjectPath;
         boolean keepRunning = true;
 
         // Boucle pour analyser plusieurs projets si l'utilisateur le souhaite
         do {
-            // Appelle la méthode qui fait l'analyse
+            // Ici on appelle la méthode qui fait l'analyse
             runAnalysis(projectPath);
 
-            // Demande à l'utilisateur s'il veut continuer
-            System.out.println(); // << SAUT DE LIGNE CORRIGÉ
+            System.out.println(); 
             logger.log(LogLevel.INFO, "=============================================");
             logger.log(LogLevel.INFO, "Voulez-vous analyser un autre projet ? (O/N)");
             String reponse = scanner.nextLine().trim().toUpperCase();
@@ -82,7 +73,7 @@ public class ASTAnalyzerMain {
         } while (keepRunning);
 
         logger.log(LogLevel.INFO, "Analyse terminée. Au revoir !");
-        scanner.close(); // Ferme le scanner
+        scanner.close();
     }
 
     // Méthode contenant toute la logique d'analyse JDT pour un projet donné
@@ -94,12 +85,10 @@ public class ASTAnalyzerMain {
 
         String sourcePath = projectPath;
 
-        // Trouve tous les fichiers .java dans le projet
         ArrayList<File> javaFiles = collectJavaFiles(new File(sourcePath));
         if (javaFiles.isEmpty()) {
-            // Loggue une erreur si aucun fichier n'est trouvé
             logger.log(LogLevel.ERROR, "Erreur : Aucun fichier .java trouvé dans : " + sourcePath);
-            return; // Arrête l'analyse pour ce projet
+            return; 
         }
         logger.log(LogLevel.INFO, "Nombre de fichiers Java trouvés : " + javaFiles.size());
 
@@ -160,6 +149,7 @@ public class ASTAnalyzerMain {
         logger.log(LogLevel.INFO, "---------------------------------------------");
 
         // Statistiques (TP1)
+        System.out.println();
         logger.log(LogLevel.INFO, "\n=== Statistiques globales ==="); // \n ici pour espacer du titre
         logger.log(LogLevel.INFO, "1. Nombre de classes : " + stats.getNombreClasses());
         logger.log(LogLevel.INFO, "2. Nombre de lignes de code : " + stats.getNombreLignesApplication());
@@ -203,6 +193,8 @@ public class ASTAnalyzerMain {
         // Lancement de l'interface graphique
         SwingUtilities.invokeLater(() -> {
             MainWindow fenetre = new MainWindow(stats, graphe, grapheCouplage);
+            
+                    LoggerFactory.setGUIArea(fenetre.getConsoleTextArea());
             fenetre.setVisible(true);
             fenetre.setTitle("Analyse Statique - " + new File(projectPath).getName());
         });

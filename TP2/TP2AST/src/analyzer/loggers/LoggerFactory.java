@@ -1,33 +1,42 @@
 package analyzer.loggers;
 
+import javax.swing.JTextArea;
+
 // Factory pour créer et configurer la chaîne de loggers.
-// C'est le point d'accès unique pour le reste de l'application.
 public class LoggerFactory {
 
-    // Instance unique (singleton) de notre chaîne de loggers.
     private static Logger loggerChainHead;
+    
+    // On garde une référence statique vers le ConsoleLogger pour le lier à la GUI plus tard
+    private static ConsoleLogger globalConsoleLogger;
 
-    // Méthode statique pour obtenir le logger configuré.
     public static Logger getLogger() {
-        // Si la chaîne n'a pas encore été créée (premier appel).
         if (loggerChainHead == null) {
-            // Crée les différents loggers avec leurs niveaux minimums.
-            // Le FileLogger enregistrera TOUT (DEBUG et plus).
             Logger fileLogger = new FileLogger("analyzer.log", LogLevel.DEBUG);
-            // Le ConsoleLogger n'affichera que les messages INFO et ERROR.
-            Logger consoleLogger = new ConsoleLogger(LogLevel.INFO);
+            
+            // On crée et on stocke l'instance du ConsoleLogger
+            globalConsoleLogger = new ConsoleLogger(LogLevel.INFO);
+            
+            // On crée la chaîne
+            fileLogger.setNext(globalConsoleLogger); // On utilise l'instance stockée
 
-            // Crée la chaîne : FileLogger est le premier, il passe ensuite à ConsoleLogger.
-            fileLogger.setNext(consoleLogger);
-
-            // Définit le début de la chaîne (celui qu'on va retourner).
             loggerChainHead = fileLogger;
-
-            // Loggue un message pour indiquer que le système est prêt.
-            // Ce message ira dans le fichier (DEBUG >= INFO) et sur la console (INFO >= INFO).
             loggerChainHead.log(LogLevel.INFO, "Système de logging personnalisé initialisé.");
         }
-        // Retourne le premier logger de la chaîne.
         return loggerChainHead;
+    }
+    
+    /**
+     * Lie un JTextArea de la GUI au ConsoleLogger pour qu'il y affiche
+     * les logs (en plus de la console système).
+     * @param area Le JTextArea de la GUI.
+     */
+    public static void setGUIArea(JTextArea area) {
+        if (globalConsoleLogger != null) {
+            globalConsoleLogger.setGUITextArea(area);
+        } else {
+            // Au cas où cette méthode serait appelée avant getLogger()
+            System.err.println("Avertissement: setGUIArea appelé avant que le logger ne soit initialisé.");
+        }
     }
 }

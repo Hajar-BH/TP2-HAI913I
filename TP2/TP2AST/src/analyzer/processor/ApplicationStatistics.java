@@ -51,7 +51,18 @@ public class ApplicationStatistics {
             return classe + "." + nom + " (" + nbLignes + " lignes)";
         }
     }
-    
+    	public void ajouterClasseParNom(String className) {
+        // On vérifie si la classe n'est pas déjà ajoutée
+    		boolean existeDeja = classesInfos.stream().anyMatch(c -> c.nom.equals(className));
+        
+    		if (!existeDeja) {
+            // On crée un InfosClasse "simple" juste avec le nom.
+    			classesInfos.add(new InfosClasse(className, 0, 0));
+            // On incrémente aussi le compteur total
+    			nombreClasses++; 
+    		}
+    	}
+
     // NOUVELLE MÉTHODE GETTER
     public List<InfosClasse> getClassesInfos() {
         return this.classesInfos;
