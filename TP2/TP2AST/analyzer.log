@@ -1,18 +1,35 @@
---- Log démarré le 2025-10-28T16:53:44.236173300 ---
-16:53:44.244 [INFO ] SpoonAnalyzerMain    - Système de logging personnalisé initialisé.
-16:53:44.496 [INFO ] SpoonAnalyzerMain    - Application démarrée (Mode Spoon).
-16:53:44.516 [INFO ] SpoonAnalyzerMain    - =============================================
-16:53:44.518 [INFO ] SpoonAnalyzerMain    - Analyse avec Spoon du projet : C:\Users\SCD_UM\Desktop\TP2ComprehensionLogiciel\TP2\Projetmetier\src
-16:53:44.518 [INFO ] SpoonAnalyzerMain    - =============================================
-16:53:45.948 [INFO ] SpoonAnalyzerMain    - Analyse Spoon (Parsing) terminée avec succès.
-16:53:45.951 [DEBUG] SpoonAnalyzerMain    - Classes trouvées par Spoon et stockées dans statsSpoon : [Car (M=0, A=0), Driver (M=0, A=0), ElectricCar (M=0, A=0), Garage (M=0, A=0), Truck (M=0, A=0)]
-16:53:45.953 [INFO ] SpoonAnalyzerMain    - Nombre de classes détectées par Spoon : 5
-16:53:45.953 [INFO ] SpoonAnalyzerMain    - ---------------------------------------------
-16:53:45.954 [INFO ] SpoonAnalyzerMain    - -            RÉSULTATS TP2 - SPOON            -
-16:53:45.955 [INFO ] SpoonAnalyzerMain    - ---------------------------------------------
-16:53:45.958 [INFO ] SpoonAnalyzerMain    - 
-=== Graphe d'appel (Spoon) ===
-16:53:45.958 [INFO ] SpoonAnalyzerMain    - 
+--- Log démarré le 2025-10-28T20:15:38.496446300 ---
+20:15:38.501 [INFO ] ASTAnalyzerMain      - Système de logging personnalisé initialisé.
+20:15:38.675 [INFO ] ASTAnalyzerMain      - Application démarrée (Mode JDT).
+20:15:38.685 [INFO ] ASTAnalyzerMain      - =============================================
+20:15:38.686 [INFO ] ASTAnalyzerMain      - Début de l'analyse JDT pour : C:\Users\SCD_UM\Desktop\TP2ComprehensionLogiciel\TP2\TP2AST\..\Projetmetier\src
+20:15:38.687 [INFO ] ASTAnalyzerMain      - =============================================
+20:15:38.689 [INFO ] ASTAnalyzerMain      - Nombre de fichiers Java trouvés : 5
+20:15:38.691 [DEBUG] ASTAnalyzerMain      - Analyse du fichier : Car.java
+20:15:39.235 [DEBUG] ASTAnalyzerMain      - Analyse du fichier : Driver.java
+20:15:39.255 [DEBUG] ASTAnalyzerMain      - Analyse du fichier : ElectricCar.java
+20:15:39.262 [DEBUG] ASTAnalyzerMain      - Analyse du fichier : Garage.java
+20:15:39.280 [DEBUG] ASTAnalyzerMain      - Analyse du fichier : Truck.java
+20:15:39.289 [INFO ] ASTAnalyzerMain      - ---------------------------------------------
+20:15:39.290 [INFO ] ASTAnalyzerMain      - -           RÉSULTATS TP1 - JDT             -
+20:15:39.290 [INFO ] ASTAnalyzerMain      - ---------------------------------------------
+20:15:39.291 [INFO ] ASTAnalyzerMain      - 
+=== Statistiques globales ===
+20:15:39.292 [INFO ] ASTAnalyzerMain      - 1. Nombre de classes : 5
+20:15:39.292 [INFO ] ASTAnalyzerMain      - 2. Nombre de lignes de code : 25
+20:15:39.293 [INFO ] ASTAnalyzerMain      - 3. Nombre total de méthodes : 15
+20:15:39.293 [INFO ] ASTAnalyzerMain      - 4. Nombre total de packages : 1
+20:15:39.299 [INFO ] ASTAnalyzerMain      - 5. Moyenne de méthodes par classe : 3,00
+20:15:39.300 [INFO ] ASTAnalyzerMain      - 6. Moyenne d'attributs par classe : 1,20
+20:15:39.301 [INFO ] ASTAnalyzerMain      - 7. Moyenne de lignes de code par méthode : 1,67
+20:15:39.307 [INFO ] ASTAnalyzerMain      - 8. Top 10% classes par méthodes : [Car (M=4, A=2)]
+20:15:39.308 [INFO ] ASTAnalyzerMain      - 9. Top 10% classes par attributs : [Car (M=4, A=2)]
+20:15:39.311 [INFO ] ASTAnalyzerMain      - 10. Classes dans les deux catégories : [Car]
+20:15:39.313 [INFO ] ASTAnalyzerMain      - 11. Classes avec plus de X méthodes (X=2) : [Car (4 méthodes), Driver (3 méthodes), ElectricCar (3 méthodes), Truck (3 méthodes)]
+20:15:39.316 [INFO ] ASTAnalyzerMain      - 12. Top 10% méthodes par lignes : [Truck.load (4 lignes)]
+20:15:39.320 [INFO ] ASTAnalyzerMain      - 13. Max paramètres d'une méthode : 3
+20:15:39.320 [INFO ] ASTAnalyzerMain      - === Graphe d'appel ===
+20:15:39.321 [INFO ] ASTAnalyzerMain      - 
 ===== Graphe d'appel =====
 testTruck → [brake, println, load]
 load → [println]
@@ -20,8 +37,12 @@ addCar → [add]
 showCars → [println, getModel]
 drive → [println, getModel, accelerate]
 
-16:53:45.959 [INFO ] SpoonAnalyzerMain    - === Graphe de Couplage (Spoon) ===
-16:53:45.965 [INFO ] SpoonAnalyzerMain    - === Graphe de Couplage Pondéré ===
+20:15:39.322 [INFO ] ASTAnalyzerMain      - ---------------------------------------------
+20:15:39.322 [INFO ] ASTAnalyzerMain      - -           RÉSULTATS TP2 - JDT             -
+20:15:39.323 [INFO ] ASTAnalyzerMain      - ---------------------------------------------
+20:15:39.323 [INFO ] ASTAnalyzerMain      - 
+=== Graphe de Couplage ===
+20:15:39.330 [INFO ] ASTAnalyzerMain      - === Graphe de Couplage Pondéré ===
 Nombre total d'appels inter-classes = 5
 
 Couplages par ordre d'importance :
@@ -29,13 +50,13 @@ Couplages par ordre d'importance :
 2) Car ↔ Garage : 0,2000 (1 appel)
 3) Driver ↔ Truck : 0,2000 (1 appel)
 
-16:53:45.966 [INFO ] SpoonAnalyzerMain    - === Identification de Modules (Spoon) ===
-16:53:45.968 [INFO ] ModuleIdentifier     -   -> Test du cluster [Garage, Car, Driver] (Couplage interne: 0,267)
-16:53:45.970 [INFO ] ModuleIdentifier     -     -> ACCEPTÉ (Couplage >= 0.1)
-16:53:45.971 [INFO ] ModuleIdentifier     -   -> Test du cluster [Truck] (Couplage interne: 0,000)
-16:53:45.971 [INFO ] ModuleIdentifier     -     -> REJETÉ (Couplage < 0.1)
-16:53:45.972 [INFO ] ModuleIdentifier     - 
+20:15:39.331 [INFO ] ASTAnalyzerMain      - === Identification de Modules ===
+20:15:39.333 [INFO ] ModuleIdentifier     -   -> Test du cluster [Garage, Car, Driver] (Couplage interne: 0,267)
+20:15:39.334 [INFO ] ModuleIdentifier     -     -> ACCEPTÉ (Couplage >= 0.1)
+20:15:39.336 [INFO ] ModuleIdentifier     -   -> Test du cluster [Truck] (Couplage interne: 0,000)
+20:15:39.337 [INFO ] ModuleIdentifier     -     -> REJETÉ (Couplage < 0.1)
+20:15:39.337 [INFO ] ModuleIdentifier     - 
 === Modules identifiés (Résultat final pour CP >= 0.1) ===
-16:53:45.974 [INFO ] ModuleIdentifier     - Module 1 : [Garage, Car, Driver]
-16:53:45.976 [INFO ] SpoonAnalyzerMain    - =============================================
-16:53:45.977 [INFO ] SpoonAnalyzerMain    - Voulez-vous analyser un autre projet avec Spoon ? (O/N)
+20:15:39.338 [INFO ] ModuleIdentifier     - Module 1 : [Garage, Car, Driver]
+20:15:39.342 [INFO ] ASTAnalyzerMain      - =============================================
+20:15:39.343 [INFO ] ASTAnalyzerMain      - Voulez-vous analyser un autre projet ? (O/N)
