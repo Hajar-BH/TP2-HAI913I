@@ -4,26 +4,22 @@ import java.io.FileWriter;
 import java.io.IOException;
 import java.io.PrintWriter;
 
-// Implémentation du Logger qui écrit dans un fichier.
+// Implémentation du Logger qui écrit dans un fichier
 public class FileLogger extends Logger {
-    // Chemin du fichier où écrire les logs.
-    private final String filePath;
+    private final String filePath; // le chemin
 
-    // Constructeur : prend le chemin du fichier et le niveau minimum.
     public FileLogger(String filePath, LogLevel minimumLevel) {
         super(minimumLevel);
         this.filePath = filePath;
-        // Optionnel : Écrit un message de démarrage dans le fichier log à chaque lancement.
-        // Le 'false' dans FileWriter signifie qu'on écrase le fichier au lieu de l'ajouter à la fin.
+        // message de démarrage 
         try (PrintWriter out = new PrintWriter(new FileWriter(filePath, false))) {
             out.println("--- Log démarré le " + java.time.LocalDateTime.now() + " ---");
         } catch (IOException e) {
-            // Si on ne peut pas écrire l'en-tête, on affiche une erreur sur la console.
             System.err.println("Erreur lors de l'initialisation du FileLogger ("+ filePath +"): " + e.getMessage());
         }
     }
 
-    // Implémentation de la méthode d'écriture : utilise PrintWriter et FileWriter.
+    // Implémentation de la méthode d'écriture : on utilise PrintWriter et FileWriter.
     @Override
     protected void write(String formattedMessage) {
         // Le 'true' dans FileWriter signifie qu'on ajoute à la fin du fichier (append).

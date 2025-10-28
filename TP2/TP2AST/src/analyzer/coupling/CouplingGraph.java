@@ -7,14 +7,12 @@ public class CouplingGraph {
 
     // Map pour les valeurs finales
     private Map<String, Map<String, Double>> couplage = new HashMap<>();
-    
-    // Map pour garder les comptes bruts (en entier)
+    // Map pour garder les comptes bruts
     private Map<String, Map<String, Integer>> rawCouplingCounts = new HashMap<>();
     // Variable pour garder le total
     private int totalInterClassCalls = 0;
 
     public CouplingGraph(CallGraph grapheAppel, Map<String, String> methodToClass) {
-        // Le constructeur lance le calcul
         calculerCouplage(grapheAppel, methodToClass);
     }
 
@@ -49,26 +47,24 @@ public class CouplingGraph {
             return; // Pas de couplage si pas d'appels
         }
 
-        // Maintenant, on remplit nos deux maps de classe
         for (var entry : relationsEntreClasses.entrySet()) {
             String[] parts = entry.getKey().split("-");
             String classeA = parts[0];
             String classeB = parts[1];
             
-            int rawCount = entry.getValue(); // Le nombre brut d'appels
+            int rawCount = entry.getValue(); // Le nombre d'appels
             double valeur = (double) rawCount / this.totalInterClassCalls; // La métrique 
 
-            // 1. On stocke la métrique (le double)
+            // On stocke la métrique (le double)
             couplage.computeIfAbsent(classeA, k -> new HashMap<>()).put(classeB, valeur);
             couplage.computeIfAbsent(classeB, k -> new HashMap<>()).put(classeA, valeur);
             
-            // 2. On stocke le compte brut (l'entier)
+            // On stocke le compte brut (l'entier)
             rawCouplingCounts.computeIfAbsent(classeA, k -> new HashMap<>()).put(classeB, rawCount);
             rawCouplingCounts.computeIfAbsent(classeB, k -> new HashMap<>()).put(classeA, rawCount);
         }
     }
 
-    // Getter pour la métrique (utilisé par le clustering)
     public Map<String, Map<String, Double>> getCouplage() {
         return couplage;
     }
@@ -90,7 +86,6 @@ public class CouplingGraph {
             int rawCount;
 
             CouplingPair(String a, String b, double metric, int raw) {
-                // On s'assure que A est toujours "plus petit" que B pour éviter les doublons
                 if (a.compareTo(b) < 0) {
                     this.classA = a;
                     this.classB = b;
@@ -130,7 +125,6 @@ public class CouplingGraph {
             }
         }
         
-        // On trie la liste
         List<CouplingPair> sortedPairs = new ArrayList<>(pairs);
         Collections.sort(sortedPairs);
         

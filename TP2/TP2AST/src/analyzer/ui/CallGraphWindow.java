@@ -13,7 +13,8 @@ import java.util.Set;
 
 import analyzer.graph.CallGraph;
 
-public class CallGraphWindow extends JFrame {
+public class CallGraphWindow extends JFrame { // une fenêtre pour l'affichage du graphe d'appel des méthodes.
+
 
     public CallGraphWindow(CallGraph graphe) {
         setTitle("Graphe d'appel - TP Analyse Statique");
@@ -21,9 +22,10 @@ public class CallGraphWindow extends JFrame {
         setLocationRelativeTo(null);
         setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
 
-        mxGraph graph = new mxGraph();
+        mxGraph graph = new mxGraph();// Création du graphe JGraphX
         Object parent = graph.getDefaultParent();
-
+        
+        // Map pour associer chaque nom de méthode à son nœud graphique
         Map<String, Object> noeuds = new HashMap<>();
 
         graph.getModel().beginUpdate();

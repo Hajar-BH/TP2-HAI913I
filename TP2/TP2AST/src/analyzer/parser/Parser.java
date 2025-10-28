@@ -11,8 +11,10 @@ import org.eclipse.jdt.core.dom.AST;
 import org.eclipse.jdt.core.dom.ASTParser;
 import org.eclipse.jdt.core.dom.CompilationUnit;
 
+//Cette classe encapsule toute la logique nécessaire à la lecture et à la transformation du code source Java en un AST (Abstract Syntax Tree) grâce à l’API Eclipse JDT.
+ 
 public class Parser {
-
+    // Chemins configurés pour le projet cible (pour tester)
     public static final String projectPath = "C:\\Users\\Rezk\\workspace\\ProjetMetier";
     public static final String projectSourcePath = projectPath + "\\src";
     public static final String jrePath = "C:\\Program Files\\Java\\jre1.8.0_51\\lib\\rt.jar";

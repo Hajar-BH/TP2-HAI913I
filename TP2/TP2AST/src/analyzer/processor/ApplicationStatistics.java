@@ -5,10 +5,12 @@ import org.eclipse.jdt.core.dom.*;
 
 public class ApplicationStatistics {
 
-    private int nombreClasses = 0;
+    // Compteurs
+	private int nombreClasses = 0;
     private int nombreMethodes = 0;
     private int nombreLignesApplication = 0;
 
+    // Structures d’agrégation des données
     private Set<String> packagesUniques = new HashSet<>();
     private ArrayList<Integer> methodesParClasse = new ArrayList<>();
     private ArrayList<Integer> attributsParClasse = new ArrayList<>();
@@ -34,7 +36,7 @@ public class ApplicationStatistics {
             return nom + " (M=" + nbMethodes + ", A=" + nbAttributs + ")";
         }
     }
-
+    // les infos détailées sur une méthodes
     public static class InfosMethode {
         String nom;
         String classe;
@@ -63,7 +65,7 @@ public class ApplicationStatistics {
     		}
     	}
 
-    // NOUVELLE MÉTHODE GETTER
+    // MÉTHODE GETTER
     public List<InfosClasse> getClassesInfos() {
         return this.classesInfos;
     }
@@ -80,6 +82,8 @@ public class ApplicationStatistics {
         ));
     }
 
+    // ici on enregistre une méthode et calcule automatiquement le nombre de lignes de code utiles
+     
     public void ajouterMethode(MethodDeclaration m, CompilationUnit cu) {
         nombreMethodes++;
 
@@ -98,6 +102,7 @@ public class ApplicationStatistics {
                 }
             }
         }
+        // Mise à jour des statistiques globales
         lignesParMethode.add(lignes);
         parametresParMethode.add(m.parameters().size());
         nombreLignesApplication += lignes;

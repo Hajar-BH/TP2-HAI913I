@@ -9,7 +9,6 @@ import java.util.List;
 public class ConsoleLogger extends Logger {
 
     private JTextArea guiConsole = null;
-    // Stocke l'historique des messages pour les afficher quand la GUI sera prête
     private final List<String> history = new ArrayList<>();
 
     public ConsoleLogger(LogLevel minimumLevel) {
@@ -33,9 +32,7 @@ public class ConsoleLogger extends Logger {
 
     @Override
     protected void write(String formattedMessage) {
-        // On garde le comportement original : écrire sur la console système
         System.out.println(formattedMessage);
-        
         
         history.add(formattedMessage);
         

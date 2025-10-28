@@ -8,11 +8,11 @@ import analyzer.graph.CallGraph;       // On réutilise
 
 public class SpoonCouplingCalculator {
 
-    private CouplingGraph grapheCouplage; // <-- Il CONTIENT l'objet du TP2
+    private CouplingGraph grapheCouplage; 
 
     public SpoonCouplingCalculator(Map<String, Set<String>> callGraphMap, Map<String, String> methodClassMap) {
         
-        // 1. On "emballe" la map brute de Spoon dans notre objet CallGraph standard
+        // On emballe la map brute de Spoon dans notre objet CallGraph standard
         CallGraph grapheAppel = new CallGraph();
         for (var entry : callGraphMap.entrySet()) {
             for (String callee : entry.getValue()) {
@@ -20,8 +20,7 @@ public class SpoonCouplingCalculator {
             }
         }
         
-        // 2. On appelle notre classe CouplingGraph du TP2 (réutilisation !)
-        // C'est elle qui fait tout le calcul de la métrique.
+        // On appelle notre classe CouplingGraph du TP2 
         this.grapheCouplage = new CouplingGraph(grapheAppel, methodClassMap);
     }
     

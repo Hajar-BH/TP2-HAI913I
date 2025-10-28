@@ -1,6 +1,5 @@
 package analyzer.graph;
 
-
 import com.mxgraph.swing.mxGraphComponent;
 import com.mxgraph.view.mxGraph;
 import com.mxgraph.layout.mxCircleLayout;
@@ -12,35 +11,27 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Set;
 
-public class CallGraphWindow extends JFrame {
+// Hérite de JPanel 
+public class CallGraphWindow extends JPanel { 
 
     public CallGraphWindow(CallGraph graphe) {
-        setTitle("Graphe d'appel - TP Analyse Statique");
-        setSize(800, 600);
-        setLocationRelativeTo(null);
-        setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
-
+        
+        // création du graphe 
         mxGraph graph = new mxGraph();
         Object parent = graph.getDefaultParent();
-
-       // Table pour garder la correspondance entre les méthodes et leurs nœuds
         Map<String, Object> noeuds = new HashMap<>();
 
         graph.getModel().beginUpdate();
         try {
-            // Ajout d’un nœud pour chaque méthode détectée
             for (String methode : graphe.getTousAppels().keySet()) {
                 noeuds.put(methode, graph.insertVertex(
                         parent, null, methode, 0, 0, 60, 40,
                         "shape=ellipse;fillColor=#AED6F1;fontSize=12"
                 ));
             }
-
-            // liens entre les méthodes (les arêtes)
             for (Map.Entry<String, Set<String>> entry : graphe.getTousAppels().entrySet()) {
                 String source = entry.getKey();
                 for (String cible : entry.getValue()) {
-                    // Vérifier si la méthode appelée n’a pas encore de nœud, (sinon on l'ajoute)
                     if (!noeuds.containsKey(cible)) {
                         noeuds.put(cible, graph.insertVertex(
                                 parent, null, cible, 0, 0, 60, 40,
@@ -54,14 +45,13 @@ public class CallGraphWindow extends JFrame {
             graph.getModel().endUpdate();
         }
 
-        // un layout automatique (cercle)
         mxCircleLayout layout = new mxCircleLayout(graph);
-        layout.setRadius(250); 
+        layout.setRadius(250);
         layout.execute(graph.getDefaultParent());
 
         mxGraphComponent graphComponent = new mxGraphComponent(graph);
 
-        // pour le Zoom à la molette et pan activé
+        // Zoom et Pan 
         graphComponent.setPanning(true);
         graphComponent.getGraphControl().addMouseWheelListener(e -> {
             if (e.getWheelRotation() < 0)
@@ -71,6 +61,7 @@ public class CallGraphWindow extends JFrame {
             e.consume();
         });
 
+        // Auto-ajustement 
         SwingUtilities.invokeLater(() -> {
             graphComponent.getGraph().getView().validate();
             mxRectangle bounds = graphComponent.getGraph().getView().getGraphBounds();
@@ -83,7 +74,7 @@ public class CallGraphWindow extends JFrame {
             }
         });
 
-        // La barre d’outils (Zoom +, Zoom -, Ajuster)
+        // La barre d’outils 
         JToolBar toolBar = new JToolBar();
         JButton zoomInBtn = new JButton("🔍 +");
         JButton zoomOutBtn = new JButton("🔍 -");
@@ -94,12 +85,18 @@ public class CallGraphWindow extends JFrame {
         fitBtn.addActionListener(e -> {
             graphComponent.getGraph().getView().validate();
             mxRectangle bounds = graphComponent.getGraph().getView().getGraphBounds();
-            Dimension size = graphComponent.getViewport().getExtentSize();
-            if (bounds != null && bounds.getWidth() > 0 && bounds.getHeight() > 0) {
+            Dimension size = graphComponent.getViewport().getExtentSize(); // Obtenir la taille du viewport
+             if (size == null || size.width == 0 || size.height == 0) { // S'assurer que la taille est valide
+                 size = graphComponent.getSize(); // Utiliser la taille du composant si viewport invalide
+             }
+            if (bounds != null && bounds.getWidth() > 0 && bounds.getHeight() > 0 && size != null && size.width > 0 && size.height > 0) {
                 double sx = size.getWidth() / bounds.getWidth();
                 double sy = size.getHeight() / bounds.getHeight();
-                double scale = Math.min(sx, sy) * 0.9;
-                graphComponent.zoomTo(scale, true);
+                double scale = Math.min(sx, sy) * 0.9; // Appliquer une marge
+                graphComponent.zoomTo(scale, true); // Centrer le zoom
+            } else {
+                 // Fallback si les dimensions ne sont pas valides
+                 graphComponent.zoomActual(); // Ou une autre action de zoom par défaut
             }
         });
 
@@ -107,10 +104,10 @@ public class CallGraphWindow extends JFrame {
         toolBar.add(zoomOutBtn);
         toolBar.add(fitBtn);
 
-        // la mise en page
-        getContentPane().setLayout(new BorderLayout());
-        getContentPane().add(toolBar, BorderLayout.NORTH);
-        getContentPane().add(graphComponent, BorderLayout.CENTER);
+        // Définition du layout pour le JPanel et l'ajout des composants 
+        setLayout(new BorderLayout()); // Définir le layout pour ce JPanel
+        add(toolBar, BorderLayout.NORTH); // Ajouter la barre d'outils
+        add(graphComponent, BorderLayout.CENTER); // Ajouter le graphe
     }
+    
 }
-

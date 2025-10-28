@@ -7,17 +7,15 @@ public class LoggerFactory {
 
     private static Logger loggerChainHead;
     
-    // On garde une référence statique vers le ConsoleLogger pour le lier à la GUI plus tard
+    // On garde une référence statique vers le ConsoleLogger pour le lier à la GUI 
     private static ConsoleLogger globalConsoleLogger;
 
     public static Logger getLogger() {
         if (loggerChainHead == null) {
             Logger fileLogger = new FileLogger("analyzer.log", LogLevel.DEBUG);
             
-            // On crée et on stocke l'instance du ConsoleLogger
             globalConsoleLogger = new ConsoleLogger(LogLevel.INFO);
             
-            // On crée la chaîne
             fileLogger.setNext(globalConsoleLogger); // On utilise l'instance stockée
 
             loggerChainHead = fileLogger;

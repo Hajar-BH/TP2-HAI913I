@@ -11,7 +11,6 @@ import org.apache.commons.io.FileUtils;
 import org.eclipse.jdt.core.JavaCore;
 import org.eclipse.jdt.core.dom.*;
 
-// Imports de tous les packages du projet
 import analyzer.visitors.*;
 import analyzer.processor.*;
 import analyzer.graph.*;
@@ -19,13 +18,7 @@ import analyzer.ui.MainWindow;
 import analyzer.coupling.CouplingGraph;
 import analyzer.clustering.HierarchicalClustering;
 import analyzer.clustering.ModuleIdentifier;
-
-// Imports pour le thème graphique
-import com.formdev.flatlaf.FlatDarkLaf;
 import com.formdev.flatlaf.FlatLightLaf;
-import java.time.LocalTime;
-
-// Imports pour notre logger personnalisé
 import analyzer.loggers.LoggerFactory;
 import analyzer.loggers.Logger;
 import analyzer.loggers.LogLevel;
@@ -65,7 +58,7 @@ public class ASTAnalyzerMain {
 
             if (reponse.equals("O")) {
                 logger.log(LogLevel.INFO, "Veuillez entrer le chemin complet du nouveau projet :");
-                projectPath = scanner.nextLine().trim(); // Lit le nouveau chemin
+                projectPath = scanner.nextLine().trim(); // pour lire le nouveau chemin
             } else {
                 keepRunning = false; // Arrête la boucle
             }
@@ -105,7 +98,6 @@ public class ASTAnalyzerMain {
             String code = FileUtils.readFileToString(file, "UTF-8"); // Lit le contenu du fichier
             CompilationUnit cu = buildAST(code.toCharArray(), sourcePath); // Construit l'AST
 
-            // --- Extraction des informations ---
 
             // Package
             if (cu.getPackage() != null) {
@@ -124,7 +116,7 @@ public class ASTAnalyzerMain {
             cu.accept(methodVisitor);
             for (MethodDeclaration m : methodVisitor.getMethodes()) {
                 stats.ajouterMethode(m, cu); // Ajoute les stats de la méthode
-                methodMap.enregistrerMethode(m); // Enregistre la classe de la méthode (pour TP2)
+                methodMap.enregistrerMethode(m); 
 
                 // Trouve les appels dans la méthode
                 MethodInvocationVisitor invocationVisitor = new MethodInvocationVisitor();
@@ -134,23 +126,21 @@ public class ASTAnalyzerMain {
                 for (MethodInvocation call : invocationVisitor.getAppels()) {
                     graphe.ajouterAppel(m.getName().toString(), call.getName().toString());
                 }
-                // Ajoute les appels 'super' au graphe d'appel
                 for (SuperMethodInvocation superCall : invocationVisitor.getAppelsSuper()) {
                     graphe.ajouterAppel(m.getName().toString(), superCall.getName().toString());
                 }
             }
         }
 
-        // --- Affichage des résultats ---
 
-        System.out.println(); // << SAUT DE LIGNE CORRIGÉ
+        System.out.println(); 
         logger.log(LogLevel.INFO, "---------------------------------------------");
         logger.log(LogLevel.INFO, "-           RÉSULTATS TP1 - JDT             -");
         logger.log(LogLevel.INFO, "---------------------------------------------");
 
         // Statistiques (TP1)
         System.out.println();
-        logger.log(LogLevel.INFO, "\n=== Statistiques globales ==="); // \n ici pour espacer du titre
+        logger.log(LogLevel.INFO, "\n=== Statistiques globales ==="); 
         logger.log(LogLevel.INFO, "1. Nombre de classes : " + stats.getNombreClasses());
         logger.log(LogLevel.INFO, "2. Nombre de lignes de code : " + stats.getNombreLignesApplication());
         logger.log(LogLevel.INFO, "3. Nombre total de méthodes : " + stats.getNombreMethodes());
@@ -164,31 +154,31 @@ public class ASTAnalyzerMain {
         logger.log(LogLevel.INFO, "11. Classes avec plus de X méthodes (X=2) : " + stats.classesAvecPlusDeXMethodes(2));
         logger.log(LogLevel.INFO, "12. Top 10% méthodes par lignes : " + stats.top10PourcentMethodesParLignes());
         logger.log(LogLevel.INFO, "13. Max paramètres d'une méthode : " + stats.maxParametres());
-        System.out.println(); // << SAUT DE LIGNE CORRIGÉ
+        System.out.println(); 
 
         // Graphe d'appel (TP1)
         logger.log(LogLevel.INFO, "=== Graphe d'appel ===");
         logger.log(LogLevel.INFO, graphe.toString()); // Affiche directement le graphe
 
-        System.out.println(); // << SAUT DE LIGNE CORRIGÉ
+        System.out.println(); 
         logger.log(LogLevel.INFO, "---------------------------------------------");
         logger.log(LogLevel.INFO, "-           RÉSULTATS TP2 - JDT             -");
         logger.log(LogLevel.INFO, "---------------------------------------------");
 
-        // Graphe de Couplage (TP2 - Ex 1)
-        logger.log(LogLevel.INFO, "\n=== Graphe de Couplage ==="); // \n ici pour espacer du titre
+        // Graphe de Couplage (Ex 1)
+        logger.log(LogLevel.INFO, "\n=== Graphe de Couplage ==="); 
         CouplingGraph grapheCouplage = new CouplingGraph(graphe, methodMap.getMap());
-        logger.log(LogLevel.INFO, grapheCouplage.toString()); // Affiche le graphe de couplage
-        System.out.println(); // << SAUT DE LIGNE CORRIGÉ
+        logger.log(LogLevel.INFO, grapheCouplage.toString()); 
+        System.out.println(); 
 
-        // Identification de Modules (TP2 - Ex 2)
+        // Identification de Modules (Ex 2)
         logger.log(LogLevel.INFO, "=== Identification de Modules ===");
         double CP = 0.1; // Seuil de couplage
-        int M = stats.getNombreClasses(); // Nombre de classes
+        int M = stats.getNombreClasses(); 
         HierarchicalClustering clustering = new HierarchicalClustering(grapheCouplage.getCouplage());
         ModuleIdentifier identifier = new ModuleIdentifier(clustering, grapheCouplage, CP, M);
-        identifier.afficherModules(); // Affiche les modules en utilisant le logger (cette méthode a déjà ses sauts de ligne internes)
-        System.out.println(); // << SAUT DE LIGNE CORRIGÉ
+        identifier.afficherModules(); 
+        System.out.println(); 
 
         // Lancement de l'interface graphique
         SwingUtilities.invokeLater(() -> {
